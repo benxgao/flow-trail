@@ -1,6 +1,6 @@
 ---
 name: flow-trail
-description: Track work that outlives one session on a three-column board whose columns are directories — `backlog/` for a one-page idea, `doing/` for a plan with phases and a measured baseline, `done/` for the conclusions. A card gains its evidence and state files when it starts and loses the state file at close, so the record keeps only what is still true. Every decision records the option that was rejected. Use when the user says "create a plan", "plan this", "write a plan for", "start a track", "track this work", "park this idea", or "how should we approach X" for anything larger than one sitting; when resuming work ("where were we", "continue"); when asked why something was decided; or when a repository already contains a flow-trail/ folder. It creates the folders and files itself — no copying, no setup. Not for one-commit fixes.
+description: Track work that outlives one session on a three-column board whose columns are directories — `backlog/` for a one-page idea, `doing/` for a plan with phases and a measured baseline, `done/` for the conclusions. A card gains its evidence and state files when it starts and loses the state file at close, so the record keeps only what is still true. Every decision records the option that was rejected. Use when the user says "create a plan", "plan this", "write a plan for", "start a track", "track this work", "park this idea", or "how should we approach X" for anything larger than one sitting; when resuming work ("where were we", "continue"); when asked why something was decided; or when a repository already contains a flow-trail/ folder. It creates one card folder inside `flow-trail/` itself and writes nothing outside it — no `plans/` directory, no loose plan file. Not for one-commit fixes.
 agent_created: true
 ---
 
@@ -8,7 +8,8 @@ agent_created: true
 
 - A card is a folder in one of three columns: `backlog/`, `doing/`, `done/`.
 - The column is the path, so a card moves with `git mv` and carries no status field.
-- On "plan this", create the card in `doing/`. Do not answer with a plan in the conversation.
+- One request writes one folder: `flow-trail/<lane>/<card>/`. Nothing outside `flow-trail/`.
+- On "plan this", create the card. Do not answer with a plan in the conversation.
 - The value is not the deleted scratch file. It is what moves out of it first.
 
 ## The three columns
@@ -39,7 +40,9 @@ Then, in this order, without asking permission:
    - A contradicting `## Lessons` line belongs in your `## Decisions`, citing that card.
    - A parked page in the same area is this card, or one line saying why it stays parked.
    - This is the only moment either is worth reading.
-2. Name it. `flow-trail/doing/<card>/`, kebab-case, two to four words, naming the change.
+2. Name it. `flow-trail/<lane>/<card>/`, kebab-case, two to four words, naming the change.
+   - Work not started: `backlog/`, and the page is the whole plan. Steps 3 to 5 do not apply.
+   - Work starts in this session: `doing/`, and the page gains a baseline and phases.
    - Already in `backlog/`: `git mv backlog/<card> doing/<card>` and keep its page as the README.
    - No ticket number.
    - Ambiguous name: pick one, say so in a line, do not open a dialogue.
@@ -50,12 +53,14 @@ Then, in this order, without asking permission:
 5. Write `README.md` from template 2 with `## Contract` and one `## Decisions` row.
    - Write `findings.md` from template 3, header only.
    - Empty is the correct answer for a card that produced no evidence.
-6. Reply in three lines: the path, the baseline measured, the first phase.
+6. Reply in three lines: the path, what it measured or `none yet`, the first phase.
 
-Never deliver a plan as a chat-only artifact, an in-conversation TODO list, or a loose `plan.md`.
+The card is the only thing this skill writes. One folder per request, inside `flow-trail/`:
 
-- Those three shapes disappear when the session ends.
-- Reconstructing one costs more than writing the files now.
+- `plans/`, `docs/plans/`, `plan.md`, `PLAN.md`, or any path outside `flow-trail/` is a defect.
+- A plan document beside the card is the scratch file this workflow was built to replace.
+- Never deliver a plan as a chat-only artifact, an in-conversation TODO list, or a loose file.
+- Those shapes disappear when the session ends, and rebuilding one costs more than the card.
 
 ### First card in a repository
 
@@ -235,7 +240,7 @@ adds the ninth, which is a change the card wanted.>
 
 | Metric | Before | After | Command | Verify |
 | --- | --- | --- | --- | --- |
-| <what is counted> | <n> | <n> | `<command that prints it>` | `<assertion; exit 0 means still true>` |
+| <what is counted> | <n> | <n> | `<command that prints it>` | `<assertion; 0 means true>` |
 
 ## Contract
 
@@ -438,6 +443,7 @@ Where things go. Writing to the wrong file is how a card becomes unreadable:
 
 | What you have | Goes to | Because |
 | --- | --- | --- |
+| a request with no card yet | `flow-trail/<lane>/<card>/` | one folder, and the only path this skill writes |
 | a choice, and what lost | `README ## Decisions` | the code never shows the rejected option |
 | a number, and its command | `Baseline` → `Outcome` | a number without a command is a story |
 | a finding, what it costs, what cites it | `findings.md ## F<n>` | the reader decides in one line whether to keep reading |
@@ -467,7 +473,7 @@ Closing is a distillation, not a tidy-up. Three moves:
 - No summary pass. If closing needed one, the README was not written while the work happened.
 - `findings.md` stays, capped at ~200 lines. Past the cap the bulk becomes a conclusion.
 
-## The five rules, and what each one prevents
+## The six rules, and what each one prevents
 
 | Rule | Prevents |
 | --- | --- |
@@ -475,6 +481,7 @@ Closing is a distillation, not a tidy-up. Three moves:
 | `[v]` and `[x]` are different states | "done" meaning "compiles" |
 | Every decision records the rejected option | a reader who sees what was chosen, never why |
 | Three files by role; only the state dies | a scratch file outliving the work |
+| One folder per request, inside `flow-trail/` | a second plan document that outlives the card |
 | A rule no command can check gets deleted | ceremony that reads as compliance |
 
 ## Lint (optional)
@@ -483,7 +490,8 @@ Closing is a distillation, not a tidy-up. Three moves:
 bash <this-skill>/scripts/flow-trail-lint.sh flow-trail
 ```
 
-- Twenty checks: a card in `doing/` has both files, no `progress.md` in `done/`, six headings.
+- Twenty-one checks: a card in `doing/` has both files, no `progress.md` in `done/`, six headings.
+- And: one folder per request — no `plans/`, `plan.md` or `PLAN.md` beside the board.
 - And: no surviving checkbox, a backlog card carries no `progress.md`, skip rows have four cells.
 - And: findings is linked from its README, every findings heading is `## F<n> —` plus an optional
   `## Reference` and `## Receipts`, each `F` entry carries `Cost if unknown` and `Cited by`.

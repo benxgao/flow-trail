@@ -28,6 +28,7 @@
 | Baseline before the work | no before-number means "down 50%" is unfalsifiable |
 | `[v]` separate from `[x]` | five phases carried five sentences of apology, not one word |
 | State layer deleted at close | 5,797 of 9,003 archived lines were plans nobody re-read |
+| One folder per request, inside `flow-trail/` | a `plans/` document beside the card, invisible to all 20 checks it shipped with |
 
 ## The two blind runs
 

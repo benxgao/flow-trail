@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# flow-trail lint — twenty checks over a flow-trail/ root.
+# flow-trail lint — twenty-one checks over a flow-trail/ root.
 #
 #   bash flow-trail-lint.sh [root]      # default: flow-trail
 #
@@ -200,6 +200,17 @@ done < <(find "$ROOT/done" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
 # --- one card in flight -----------------------------------------------------
 doing=$(find "$ROOT/doing" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
 [ "$doing" -gt 1 ] && warn "W3 doing holds $doing cards; one at a time, say which is current"
+
+# --- one folder per request -------------------------------------------------
+# Every check above starts at $ROOT, so a plan written beside the board is
+# invisible to all of them. The card is the plan; a second document competes
+# with it and outlives nothing.
+proj=$(dirname "$ROOT")
+while IFS= read -r stray; do
+  [ -n "$stray" ] || continue
+  err "E15 plan artifact outside the board: ${stray#"$proj"/} — the card is the plan"
+done < <(find "$proj" -maxdepth 1 \( -iname plans -o -iname plan.md \) 2>/dev/null
+         find "$proj/docs" -maxdepth 1 \( -iname plans -o -iname plan.md \) 2>/dev/null)
 
 printf '\n%d error, %d warning\n' "$errors" "$warnings"
 [ "$errors" -eq 0 ]

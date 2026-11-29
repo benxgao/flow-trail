@@ -5,6 +5,31 @@
 
 ## Unreleased
 
+## 0.7.3 — 2026-11-30
+
+A "create a plan" request wrote two folders: the card, and a `plans/` document beside it. The
+index bound the trigger to a card but never to a path, and the one prohibition was the filename
+`plan.md` — a directory passed it. No check could see the result: every check started at
+`flow-trail/`, so a plan beside the board scored 0 errors and exit 0.
+
+### Added
+
+- `scripts/flow-trail-lint.sh`: E15 fails on `plans/`, `docs/plans/`, `plan.md`, `PLAN.md` or
+  `docs/plan.md` beside the board.
+- Measured on a fixture holding a valid backlog card and one `plans/demo.md`: 0.7.2 reported
+  0 errors, exit 0; 0.7.3 reports E15, exit 1. Removing `plans/` returns exit 0.
+- `SKILL.md`: the rule table gains "one folder per request, inside `flow-trail/`" and is now six.
+
+### Changed
+
+- `SKILL.md`: step 2 names the lane instead of assuming `doing/`. Work not started is a `backlog/`
+  page and the page is the whole plan; work that starts in this session is a `doing/` card.
+- `SKILL.md`: the front-matter description now says one folder, no `plans/`.
+- `SKILL.md`: "Where things go" gains the row it was missing: a request with no card yet.
+- `README.md`: the plan row and the three-line reply say the same.
+- `SKILL.md`: the Outcome table header fits the 100-byte cap; `template-lint.sh` failed on it at
+  0.7.2 and still failed with one line shifted by this release.
+
 ## 0.7.2 — 2026-11-27
 
 The checker could say `ok` to a row it had not read. A pipe inside an Outcome cell is written

@@ -81,6 +81,7 @@ edit a card: those are the record, and they belong to whoever wrote them.
 | 0.4.0 | each finding gains `Not in the code because` and exactly one of `Check` / `Dies when` | E13, E14 |
 | 0.5.0 | nothing in the card; `area` is counted from the citations | — |
 | 0.6.x | nothing in the card | — |
+| 0.7.3 | nothing in the card; a `plans/` or loose plan file beside the board is now an error | E15 |
 
 The migration list is the linter:
 

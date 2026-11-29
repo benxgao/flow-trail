@@ -45,14 +45,15 @@ Then say what you want, in your own words:
 
 | Say | What comes back |
 | --- | --- |
-| `plan the login refactor` | a card in `doing/`: baseline measured, phases, first one named |
+| `plan the login refactor` | a card: `backlog/` while it waits, `doing/` once it starts |
 | `park: csv export for the admin table` | one page in `backlog/`, with the trigger that starts it |
 | `where were we?` | the `next:` line, the phase, and the decision behind it |
 | `why not the secret check?` | the `## Decisions` row, and the option that lost |
 | `close this card` | README and findings distilled, `progress.md` gone, `git mv` to `done/` |
 | `this rename is one commit, skip it` | one row in `skips.md`, no folder |
 
-- The reply is three lines: the path, the number it measured, the first phase. The plan is the card.
+- The reply is three lines: the path, the number it measured or `none yet`, the first phase.
+- One folder comes back, inside `flow-trail/`. A `plans/` directory is the failure this replaces.
 
 ![The board: backlog, doing and done, one markdown card in each](docs/preview.svg)
 
