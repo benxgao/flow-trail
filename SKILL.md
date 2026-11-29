@@ -8,6 +8,7 @@ agent_created: true
 
 - A card is a folder in one of three columns: `backlog/`, `doing/`, `done/`.
 - The column is the path, so a card moves with `git mv` and carries no status field.
+- A ticket is a card in `doing/`, and `progress.md` is the file that makes it one.
 - One request writes one folder: `flow-trail/<lane>/<card>/`. Nothing outside `flow-trail/`.
 - On "plan this", create the card. Do not answer with a plan in the conversation.
 - The value is not the deleted scratch file. It is what moves out of it first.
@@ -42,11 +43,15 @@ Then, in this order, without asking permission:
    - This is the only moment either is worth reading.
 2. Name it. `flow-trail/<lane>/<card>/`, kebab-case, two to four words, naming the change.
    - Work not started: `backlog/`, and the page is the whole plan. Steps 3 to 5 do not apply.
-   - Work starts in this session: `doing/`, and the page gains a baseline and phases.
-   - Already in `backlog/`: `git mv backlog/<card> doing/<card>` and keep its page as the README.
+   - Work starts in this session: `doing/`, and steps 3 to 5 run before the first edit.
+   - Already in `backlog/`: `git mv backlog/<card> doing/<card>`, then write `progress.md` and
+     `findings.md` from templates 1 and 3; its page stays the README until close. The move is not
+     done until both files exist.
    - No ticket number.
    - Ambiguous name: pick one, say so in a line, do not open a dialogue.
 3. Write `progress.md` first, verbatim from template 1, replacing only `<...>`.
+   - A ticket is a card in `doing/` with a `progress.md`. There is no ticket without one.
+   - Creating a card there and promoting one into it are the same act: both write it.
 4. Measure the baseline before touching code.
    - Run the command, paste what it printed into the `Output` column.
    - A number copied from a document is `quoted from <path>`, and does not count.

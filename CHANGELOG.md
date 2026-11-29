@@ -5,6 +5,20 @@
 
 ## Unreleased
 
+## 0.7.4 — 2026-11-30
+
+A card promoted from `backlog/` to `doing/` arrived as a ticket with no `progress.md`. The rule
+named the move and told the agent to keep the page as the README, then stopped; step 3 wrote the
+state file only for a card created directly in `doing/`. The linter saw the result (E1) but the
+index never asked for the file, so a promoted card was a ticket with no state.
+
+### Changed
+
+- `SKILL.md`: the promotion bullet now writes `progress.md` and `findings.md` from templates 1 and
+  3, and says the move is not done until both exist.
+- `SKILL.md`: a ticket is defined once, at the top and in step 3 — a card in `doing/` with a
+  `progress.md`; creating one there and promoting one into it are the same act.
+
 ## 0.7.3 — 2026-11-30
 
 A "create a plan" request wrote two folders: the card, and a `plans/` document beside it. The
