@@ -5,6 +5,30 @@
 
 ## Unreleased
 
+## 0.7.5 — 2026-12-03
+
+A project that already ran sddio or walk-through had no way to tell a closing card from any other
+day. Install now declares the edge in both directions, and the close checklist names what each
+product expects.
+
+### Added
+
+- `scripts/seek-hooks.sh`: at install, finds `.sddio/context/config.json` and
+  `walkthrough/journey.md`, then declares the handshake where each product keeps its own state —
+  one line in `AGENTS.md` for sddio, a marked edge in `flow-trail/README.md` for walk-through.
+  Absent products stay silent; a second run reports `already`.
+- `scripts/install.sh`: runs the seek after the board exists and prints a `seek` line with the
+  other reports. `--dry-run` says what would be written.
+
+### Changed
+
+- `SKILL.md`: the close checklist asks for `sddio check` when the project declares it, and one line
+  in `walkthrough/journey.md` plus `Card/review` when that file exists.
+- `docs/how-it-works.md`: "One close, several products" — a hook is present when the file that
+  declares it is present, and installing either product later is one installer run.
+- `README.md`: the comparison table gains sddio and walk-through, and a new section says the plan
+  needs the strong model while the sessions after it do not.
+
 ## 0.7.4 — 2026-11-30
 
 A card promoted from `backlog/` to `doing/` arrived as a ticket with no `progress.md`. The rule
