@@ -27,6 +27,8 @@ Then tell me the sentence that opens the first card.
   `npx skills`, or a link into `~/.flow-trail`.
 - It links the skill, writes the `AGENTS.md` pointer, keeps the skill's source out of your
   `.gitignore`, and creates `flow-trail/`. Nothing else to configure.
+- `sddio` or `walk-through` already here? The install declares the hook in both, so closing a card
+  is the moment each one names: [how it works](docs/how-it-works.md#one-close-several-products)
 - It reports each path it changed, `(already there)` for the ones it skipped, and ends on the
   version it read back from the manifest.
 - By hand it is the same command, and `--dry-run` prints the plan without writing it:
@@ -87,6 +89,18 @@ A plan arrives, and you cannot start it. It gets one page and a trigger, and it 
   becomes the card's README.
 - The other five keep their trigger. One that no longer fits is edited, or deleted.
 - Say `what in the backlog touches this?` before the plan. The answer is paths, not priorities.
+
+## Plan on the strong model, build on the cheap one
+
+The plan is the part that needs the expensive model. Building it is not.
+
+- Have the strong model write the card in `doing/`: phases, the baseline, each `Verify` command.
+- Switch model, or switch assistant, or come back tomorrow. Say `where were we?`.
+- The new session reads the `next:` line and the phases. It does not re-plan, so it does not need
+  the model that planned.
+- The saving is the sessions after the first: they run on a cheaper model and still know what was
+  decided.
+- A plan that lives in the chat is paid for again every time the chat ends.
 
 ## How you know it is working
 
@@ -189,7 +203,8 @@ Three moves, and no dashboard:
 
 ## Where it fits
 
-Four other tools keep a plan outside the chat, each pointed at a different job.
+Four other tools keep a plan outside the chat, each pointed at a different job. Two more keep
+what the board does not.
 
 | Tool | What it is | Reach for it when |
 | --- | --- | --- |
@@ -197,10 +212,14 @@ Four other tools keep a plan outside the chat, each pointed at a different job.
 | [planning-with-files][s2] | three markdown files plus hooks | notes should renew on their own |
 | [OpenSpec][s3] | spec tool: requirements, deltas | the change is an agreement to keep |
 | [Beads][s4] | issue tracker in git, for agents | several agents share one queue |
+| [sddio][s5] | SPEC, ADR and DISCUSSION beside the code | what was settled should outlive the chat |
+| [walk-through][s6] | one journey.md: what the product is, in a person's words | nobody agrees what the product is for |
 | flow-trail | a board of folders, in git | the reason behind a choice, months later |
 
 - Pick flow-trail when the answer has to survive the session, not just the task.
 - Superpowers holds the process, OpenSpec holds the contract, Beads holds the queue.
+- sddio holds what the code cannot say; a walk-through holds what a person needs.
+- sddio's `init` offers flow-trail as its one hook: closing a card is when to reconcile.
 - They are built for that. A directory of text is not.
 
 ## FAQ
@@ -247,3 +266,5 @@ MIT. See [LICENSE](LICENSE).
 [s2]: https://github.com/OthmanAdi/planning-with-files
 [s3]: https://github.com/Fission-AI/OpenSpec
 [s4]: https://github.com/steveyegge/beads
+[s5]: https://github.com/benxgao/sddio
+[s6]: https://github.com/benxgao/walk-through

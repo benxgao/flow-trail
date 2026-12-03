@@ -9,6 +9,9 @@
 #   3. Keep the skill's own source out of git, via .gitignore.
 #   4. Create flow-trail/README.md, skips.md and usage.md.
 #
+# Then one seek: sddio and walk-through declare themselves here, and a project
+# that already has one gets its hook declared in turn (scripts/seek-hooks.sh).
+#
 # Idempotent: a second run reports the same state and writes nothing.
 # A folder where a link should be is left alone unless --relink is given. That
 # replaces an older copy, and it is the only step here that deletes anything.
@@ -315,6 +318,16 @@ print_list skipped ${REPORT_SKIPPED[@]+"${REPORT_SKIPPED[@]}"}
 print_list pointer ${POINTER_STATE[@]+"${POINTER_STATE[@]}"}
 print_list gitignore ${IGNORE_STATE[@]+"${IGNORE_STATE[@]}"}
 print_list board "flow-trail/$BOARD_STATE"
+# The seek runs after the board, because both edges are written into it.
+SEEK_STATE=()
+if [ -f "$SKILL_DIR/scripts/seek-hooks.sh" ]; then
+  # Absent products are silent: not being here is not a decision to report.
+  while IFS= read -r line; do
+    [ -n "$line" ] && SEEK_STATE+=("$line")
+  done < <(bash "$SKILL_DIR/scripts/seek-hooks.sh" \
+    $([ "$DRY" -eq 1 ] && printf -- '--dry-run') "$ROOT" | grep -v 'absent$')
+fi
+print_list seek ${SEEK_STATE[@]+"${SEEK_STATE[@]}"}
 [ "${#REPORT_CARDS[@]}" -gt 0 ] && print_list cards ${REPORT_CARDS[@]+"${REPORT_CARDS[@]}"}
 [ -n "$TRACKED_WARN" ] && print_list warning "$TRACKED_WARN"
 # A link into /tmp dies with the folder it points at. Under $HOME is a place the user keeps.

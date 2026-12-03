@@ -196,6 +196,8 @@ Order them so every phase leaves the repo runnable.
 - [ ] Every decision has a `## Decisions` row with its rejected alternative
 - [ ] `## Residual` written; "nothing" is valid, silence is not
 - [ ] Every earlier card this work used has a `usage.md` row; "none" is valid
+- [ ] A declared hook ran: `sddio check` if `.sddio/context/config.json` names flow-trail
+- [ ] If `walkthrough/journey.md` exists, one line written there, and `Card/review` answered
 - [ ] `git rm flow-trail/doing/<card>/progress.md`
 - [ ] `git mv flow-trail/doing/<card> flow-trail/done/<card>`
 

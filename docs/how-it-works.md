@@ -152,6 +152,16 @@ git mv flow-trail/doing/<card> flow-trail/done/<card>
 - `findings.md` stays, capped at ~200 lines.
 - Past the cap, the bulk becomes a conclusion and the rest is deleted.
 
+## One close, several products
+
+- `sddio` and `walk-through` are declared at install, and each one adds a step to the close.
+- sddio: `.sddio/context/config.json` lists `{"id": "flow-trail"}`. Run `check`, reconcile before
+  the next decision. sddio never calls this; a card closing is only the cue a reader follows.
+- walk-through: `walkthrough/journey.md` exists. Ask which journey moment the card changed, and
+  write one line there.
+- Both are conditions, not flags: a hook is present when the file that declares it is present.
+- Installing either one later is one command: run flow-trail's installer again.
+
 ## The linter
 
 ```bash
