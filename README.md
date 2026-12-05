@@ -8,6 +8,44 @@ The code keeps what you chose. Nothing keeps what you turned down. So the next s
 again, with enthusiasm, and you either argue it again or give in. That is the problem this solves,
 and it is a smaller problem than most tools claim to.
 
+![One card's life: parked, started, closed — its state file dies at the end](docs/life.svg)
+
+## First card in three minutes
+
+Three pastes at your agent, with the repository open. Nothing else to read first.
+
+```text
+1. Install flow-trail in this repository.
+2. Plan the smallest piece of work I already meant to do across more than one sitting.
+3. Where were we?
+```
+
+1. **Install.** The agent runs the bootstrap and prints `installed <version>` last.
+2. **Plan.** One folder appears under `flow-trail/`, with a `next:` line in it.
+3. **Resume.** A new session answers from that folder, not from the chat.
+
+What you should have on disk after step 2 — five lines, one card:
+
+```text
+flow-trail/
+  README.md                        the board note
+  doing/<card>/README.md           conclusions, with what was rejected
+  doing/<card>/findings.md         evidence; empty is valid
+  doing/<card>/progress.md         phases, baseline, next action
+```
+
+What a good step 3 answer looks like — three lines, from the folder, not the chat:
+
+```text
+flow-trail/doing/<card> — 2 tests before, none yet — P1: <the first phase>
+next: <the single next action, one line>
+decision: <what was chosen> — rejected <the option that lost>
+```
+
+- The point of the three minutes is that step 3 works **in a session that never saw step 2**.
+- If step 3 answers nothing, the pointer or the hook is missing: [hooks](docs/hooks.md).
+- One commit and done? That needs no card. One row in `flow-trail/skips.md` instead.
+
 ## Get started
 
 If the change is one commit, close this page: a board is for work that spans sessions.
@@ -74,6 +112,20 @@ A board in motion, one card per column: [examples/](examples/). Open it and ask 
 - The right column is not a list of defects; each of those alternatives does a job this cannot.
 - Scope: the board and the record. Running the work belongs to your assistant.
 
+## How much of it you use
+
+Three levels, and a card started at one moves to the next without rewriting anything.
+
+| Level | A card holds | You add | Start from |
+| --- | --- | --- | --- |
+| **Lite** | `README.md`, `progress.md` | nothing; `findings.md` stays empty | [examples/minimal](examples/minimal/) |
+| **Standard** | the three files, all six headings filled at close | `findings.md` on the first real finding | [examples/login-refactor](examples/login-refactor/) |
+| **Full** | all of the above, plus the numbers | `lint`, `stats`, `usage`, `verify-outcome` | [evals](docs/evals.md) |
+
+- Lite is a real board, not a trial: the same folders, the same moves, one fewer file to write.
+- Most work lives at Standard. Full earns its place when a number has to survive a re-run.
+- Nothing is declared at the start. A card upgrades by writing the file it was missing.
+
 ## More ideas than weeks
 
 A plan arrives, and you cannot start it. It gets one page and a trigger, and it waits.
@@ -134,8 +186,6 @@ like bookkeeping. They are four answers to four questions you would otherwise gu
 | no row at all | nobody has used it | useless, or unfindable. Opposite fixes |
 | `area 5` | five commits touched the code this card is about | five chances to be read. Did any land? |
 
-![Day 1 written, day 9 applied, day 40 falsified, day 41 retired](docs/life.svg)
-
 - `falsified` is the row people misread. It is not a defect report; it is the moment a claim stopped
   being able to waste an afternoon.
 - A finding that cannot go wrong is a finding nobody checked.
@@ -152,6 +202,9 @@ Details, including what a canary is and why one is planted: [evals](docs/evals.m
 
 ## The board
 
+Read it as a card's life, left to right. One page while nobody has started, three files while it
+is being built, two files when it is done.
+
 ```
 flow-trail/
   backlog/   one page per idea: the problem, the trigger, why it waits
@@ -159,7 +212,7 @@ flow-trail/
   done/      the record: what changed, the numbers, what lost
 ```
 
-| Column | A card holds | Leaves when |
+| Stage | A card holds | Moves on when |
 | --- | --- | --- |
 | `backlog/` | `README.md` — problem, trigger, sketch | someone starts it |
 | `doing/` | `README.md`, `findings.md`, `progress.md` | every phase is verified |
@@ -169,6 +222,16 @@ flow-trail/
 - `progress.md` is the only file that dies. It carries the state; the other two carry the work.
 - `usage.md` sits beside the columns: one row each time a later task actually used a finding, so
   whether the record is being read is a number and not an opinion: [evals](docs/evals.md).
+
+Two markers carry the whole system, and they are the pair people get wrong:
+
+| Marker | Means | The mistake it prevents |
+| --- | --- | --- |
+| `[v]` | the code is written, and nobody has run it | calling it done because it compiles |
+| `[x]` | the `Verify` command ran and printed what the card says | "done" meaning "it looks right" |
+
+- The other four say not started, being written, blocked, dropped: `[ ]` `[~]` `[!]` `[-]`.
+- A card with a `[v]` item is a card whose next session knows exactly where to start.
 
 Three moves, and no dashboard:
 
@@ -192,37 +255,7 @@ Three moves, and no dashboard:
 - A decision gets its row the session it is made, with the option that lost. Code keeps the winner.
 - A phase carries a `Verify` command anyone can paste: [how phases work](docs/how-it-works.md).
 
-## Why the column is the path
-
-![One flow-trail folder holding the board and its three columns](docs/structure.svg)
-
-- There is no second record of status, so nothing falls out of date.
-- `git mv` moves a card, `git log --follow` keeps its history, `git diff` shows the edit.
-- A branch carries its own board. Merging two branches merges two cards.
-- Readable in ten years, with or without this tool or any assistant.
-
-## Where it fits
-
-Four other tools keep a plan outside the chat, each pointed at a different job. Two more keep
-what the board does not.
-
-| Tool | What it is | Reach for it when |
-| --- | --- | --- |
-| [Superpowers][s1] | plugin: TDD, review, subagents | one job, one stretch, process held |
-| [planning-with-files][s2] | three markdown files plus hooks | notes should renew on their own |
-| [OpenSpec][s3] | spec tool: requirements, deltas | the change is an agreement to keep |
-| [Beads][s4] | issue tracker in git, for agents | several agents share one queue |
-| [sddio][s5] | SPEC, ADR and DISCUSSION beside the code | what was settled should outlive the chat |
-| [walk-through][s6] | one journey.md: what the product is, in a person's words | nobody agrees what the product is for |
-| flow-trail | a board of folders, in git | the reason behind a choice, months later |
-
-- Pick flow-trail when the answer has to survive the session, not just the task.
-- Superpowers holds the process, OpenSpec holds the contract, Beads holds the queue.
-- sddio holds what the code cannot say; a walk-through holds what a person needs.
-- sddio's `init` offers flow-trail as its one hook: closing a card is when to reconcile.
-- They are built for that. A directory of text is not.
-
-## FAQ
+## Questions people ask first
 
 - **Does this make my agent smarter?** No. It stops it from starting over. The model is what it was;
   it just stops re-proposing what you rejected in March.
@@ -238,21 +271,12 @@ what the board does not.
 The rest, on cost, merges, two people and a decision that turns out wrong:
 [the full FAQ](docs/faq.md).
 
-## Evidence
-
-- **Five months on a real product.** 52 commits, 10 closed cards, before extraction.
-- **The history here begins at extraction.** The 52 commits stayed in the source repository.
-- **Tested twice blind.** Both runs changed the design: [design notes](references/design-notes.md).
-- **Three columns, not five.** Four closing phases were completed 0 times in 7 plans.
-- **Every rule states its measurement.** The docs are checked by a script.
-- **The record answers back.** `verify-outcome.sh` re-runs every claimed number; a card that drifted
-  reports it instead of waiting to be noticed.
-
 ## More
 
-- [Example board](examples/) — mid-flight, three cards, ready to read.
+- [Examples](examples/) — read one, copy the other: [minimal](examples/minimal/), or mid-flight.
 - [Install](docs/install.md) — the paste block, what it writes, where each harness looks.
 - [How it works](docs/how-it-works.md) — columns, files, phases, markers, closing.
+- [Why it is shaped this way](docs/rationale.md) — the column as path, the comparison, evidence.
 - [FAQ](docs/faq.md) — the questions kept off this page.
 - [Hooks](docs/hooks.md) — make it fire automatically, per harness.
 - [Evals](docs/evals.md) — whether the record is read, and how to tell quiet from broken.
@@ -261,10 +285,3 @@ The rest, on cost, merges, two people and a decision that turns out wrong:
 Try one card. If you never come back to it, it cost three files.
 
 MIT. See [LICENSE](LICENSE).
-
-[s1]: https://github.com/obra/superpowers
-[s2]: https://github.com/OthmanAdi/planning-with-files
-[s3]: https://github.com/Fission-AI/OpenSpec
-[s4]: https://github.com/steveyegge/beads
-[s5]: https://github.com/benxgao/sddio
-[s6]: https://github.com/benxgao/walk-through

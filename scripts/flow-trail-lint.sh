@@ -19,8 +19,11 @@ FINDINGS_CAP=200
 errors=0
 warnings=0
 
+# A lint line a reader cannot act on is a line they skip. Each `-> fix: ...` here is
+# the next action for the first mistake a new board makes, not a restatement of it.
 err() { printf 'error   %s\n' "$*"; errors=$((errors + 1)); }
 warn() { printf 'warning %s\n' "$*"; warnings=$((warnings + 1)); }
+fix() { printf '          -> fix: %s\n' "$*"; }
 
 if [ ! -d "$ROOT" ]; then
   printf '%s/ not found — nothing to check\n' "$ROOT"
@@ -103,8 +106,14 @@ check_citations() {
 
 # --- doing: README + progress ----------------------------------------------
 while IFS= read -r dir; do
-  [ -f "$dir/README.md" ] || err "E1 card in doing has no README.md: $dir"
-  [ -f "$dir/progress.md" ] || err "E1 card in doing has no progress.md: $dir"
+  if [ ! -f "$dir/README.md" ]; then
+    err "E1 card in doing has no README.md: $dir"
+    fix "write it from SKILL.md template 2, or a card with no README is not a card"
+  fi
+  if [ ! -f "$dir/progress.md" ]; then
+    err "E1 card in doing has no progress.md: $dir"
+    fix "write it from SKILL.md template 1 — the file is what makes a folder a ticket"
+  fi
   check_findings "$dir"
   check_citations "$dir"
 done < <(find "$ROOT/doing" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
@@ -169,6 +178,7 @@ if [ ! -f "$ROOT/usage.md" ] &&
    [ -n "$(find "$ROOT/backlog" "$ROOT/doing" "$ROOT/done" -mindepth 1 -maxdepth 1 -type d \
      2>/dev/null | head -1)" ]; then
   warn "W6 a card exists and usage.md does not (added in 0.3.0): create it from template 6"
+  fix "bash \"$SCRIPT_DIR/flow-trail-usage.sh\" --init \"$ROOT\""
 fi
 
 # Silence is the third state, and after a month it is worth a prompt: a card
@@ -199,7 +209,24 @@ done < <(find "$ROOT/done" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
 
 # --- one card in flight -----------------------------------------------------
 doing=$(find "$ROOT/doing" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
-[ "$doing" -gt 1 ] && warn "W3 doing holds $doing cards; one at a time, say which is current"
+if [ "$doing" -gt 1 ]; then
+  warn "W3 doing holds $doing cards; one at a time, say which is current"
+  fix "the other one moves back until it starts: git mv flow-trail/doing/<card> flow-trail/backlog/<card>"
+fi
+
+# A card in flight with no next action is the failure a new session cannot see.
+# Checked here, not in check_findings: it is the one field the resume path reads.
+while IFS= read -r p; do
+  [ -n "$p" ] || continue
+  if ! grep -qE '^next:[[:space:]]*["'\'']?[^"'\''[:space:]]' "$p"; then
+    warn "W7 card in flight has no 'next:' line: $p"
+    fix "add one line to the front matter: next: \"<Pn> — <the single next action>\""
+  fi
+  if ! grep -qE '^## Baseline|^\| Metric ' "$p"; then
+    warn "W8 card in flight has no Baseline table: $p"
+    fix "measure before the first edit and paste the command's output — 'quoted from' does not count"
+  fi
+done < <(find "$ROOT/doing" -mindepth 2 -maxdepth 2 -name progress.md 2>/dev/null | sort)
 
 # --- one folder per request -------------------------------------------------
 # Every check above starts at $ROOT, so a plan written beside the board is

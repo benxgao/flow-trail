@@ -215,6 +215,10 @@ if [ "$INSTALLED" = "$TARGET" ]; then
   else
     printf '  verdict    %s -> %s\n' "${CURRENT:-nothing}" "$TARGET"
   fi
+  # The last thing printed is the first thing a user tries. A board whose agent says
+  # nothing reads as a failed install, and the missing piece is the hook, not this run.
+  printf '\n  next       plan <what you are about to build>, then in a new session: where were we?\n'
+  printf '             nothing answered? wire the hook: docs/hooks.md\n'
   exit 0
 fi
 

@@ -1,4 +1,15 @@
-# Try it in sixty seconds
+# Examples
+
+Two boards, two starting points. Read one, copy the other.
+
+| Path | Columns | Reach for it when |
+| --- | --- | --- |
+| [minimal/](minimal/) | `doing/` only | you want the shape on disk today; one card, three files |
+| [login-refactor/](login-refactor/) | all three | you want to see a board mid-flight, with a runnable app |
+
+`minimal/` is the one to copy. `login-refactor/` is the one to read.
+
+## Try the full board in sixty seconds
 
 This folder is a board mid-flight, not a mock-up: `app/` runs, and `npm test` fails on the case the
 last session wrote and never ran.

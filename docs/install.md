@@ -22,6 +22,7 @@ If it cannot reach the remote, report what it printed and stop. Do not install b
 - The agent runs it and reports. The last two lines are `installed <version>` and a `verdict`.
 - The output is a list of paths it changed, `(already there)` for the ones it did not.
 - Nothing to configure after: no pointer to write, no ignore rule to add, no folder to create.
+- It ends with the next two sentences to try, and what to check when the second one answers nothing.
 
 ## Install by hand
 
