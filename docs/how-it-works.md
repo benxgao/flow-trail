@@ -181,6 +181,8 @@ bash <this-skill>/scripts/flow-trail-lint.sh flow-trail
 - Six warnings: closed README over 120 lines, findings over 200, more than one card in `doing/`,
   a card with no `usage.md` beside it, a closed card unused past `FLOW_TRAIL_SILENT_DAYS`, and a
   `path:line` citation.
+- Two more for the first card: `progress.md` with no `next:` line, and one with no `## Baseline`.
+- A line with a next action prints `-> fix:` under it, with the command or the edit that clears it.
 - It reports, exits 1 on error, gates nothing. No CI job, on purpose.
 
 ## The session-start hook

@@ -5,6 +5,9 @@
 
 ## Unreleased
 
+- Removed source-project history from public design notes and release notes.
+- Kept the measurements and reusable lessons without naming a source project.
+
 ## 0.7.5 — 2026-12-03
 
 A project that already ran sddio or walk-through had no way to tell a closing card from any other
@@ -394,7 +397,7 @@ Install routes and the places it runs, from the first week.
 
 First release.
 
-- Extracted from a private repository after five months of use.
+- The design was exercised for several months before publication.
 - Tested twice by handing it to an agent that had never seen it.
 
 ### Added

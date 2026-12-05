@@ -25,6 +25,20 @@ agent_created: true
 - A lane directory appears the first time a card needs it. Do not create empty ones.
 - `skips.md`, `usage.md` and the root `README.md` sit beside the columns, not in them.
 
+### Three levels, one shape
+
+`findings.md` is the only file a card can do without. Say which level applies, once, at the plan:
+
+| Level | A card writes | When |
+| --- | --- | --- |
+| lite | `README.md`, `progress.md` | the change has no finding the code cannot rebuild |
+| standard | the three files; `findings.md` header only until a finding arrives | the default |
+| full | the three files plus the scripts' columns (`Verify`, `usage.md` rows) | a number must survive a re-run |
+
+- Never ask which level. Pick one from the change, and say it in the three-line reply.
+- A lite card is not a smaller card: it is the same card with `findings.md` left empty.
+- Moving up is one file written, not a migration. The folder does not change.
+
 ## "Create a plan" means create the card
 
 Triggers to act on, not to discuss:
@@ -368,6 +382,24 @@ initiative, plain markdown in git; no tool, no database, no CI.
 | `skips.md` | Changes deliberately not tracked, with the reason | forever |
 | `usage.md` | Later tasks that actually used a finding | forever |
 
+A card's life, in order: one page in `backlog/`, three files in `doing/`, two files in `done/`.
+The state file is the only one added on the way in and deleted on the way out.
+
+The words below are all of them. Nothing else is needed to read this folder.
+
+| Word | Means |
+| --- | --- |
+| card | one piece of work, one folder in one column |
+| column | the folder the card sits in; the path is the status, nothing else records it |
+| `next:` | one line in `progress.md`: the single next action for the next session |
+| `[v]` | written, not run |
+| `[x]` | written **and** run; the command printed what the card says |
+| finding | something learned that the code cannot tell a reader |
+| skip | a change too small for a card: one row in `skips.md` |
+
+`[v]` and `[x]` are the only pair worth memorising: `[x]` means a command ran, not that the code
+compiles.
+
 The column is the folder, so a card is moved, never copied:
 
 ```bash
@@ -512,6 +544,8 @@ bash <this-skill>/scripts/flow-trail-lint.sh flow-trail
   no `usage.md` beside it (the log arrived in 0.3.0), a closed card unused for
   `FLOW_TRAIL_SILENT_DAYS` (default 30), and a citation written as `path:line`, which nothing can
   check.
+- Two more, added for the first card: no `next:` line in `progress.md`, and no `## Baseline` table.
+- A line worth acting on prints `-> fix:` under it, with the command or the edit that clears it.
 - Reports, exits 1, gates nothing. No skill directory? Skip it.
 - Templates in this file: `bash <this-skill>/scripts/template-lint.sh`.
   Prose lint skips fenced blocks, so nothing else checks what a verbatim copy inherits.
@@ -553,7 +587,7 @@ bash <this-skill>/scripts/verify-outcome.sh --run
 - `scripts/` — the installer, the linter, the hook, the usage log, the stats table, the outcome
   check, the prose check.
 - `docs/` — `install.md` (per harness), `hooks.md` (wiring), `how-it-works.md` (mechanics),
-  `writing.md` (house style).
+  `writing.md` (house style), `rationale.md` (why the shape, and the comparison).
 - `docs/faq.md` — the answers kept off the README: cost, merges, two people, a dead rule.
 - `examples/login-refactor/` — a board mid-flight, with a runnable `app/`.
 - `.claude-plugin/` — the manifest that makes `npx skills add` and `/plugin marketplace add` work.

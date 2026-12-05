@@ -8,3 +8,6 @@
 - A rule change cites a measurement or a run, per [CONTRIBUTING.md](CONTRIBUTING.md).
 - `examples/login-refactor/` is a real board. Its numbers came from runs; do not retype them.
 - `.claude-plugin/` is Claude Code's marketplace manifest. One install route, not the skill.
+- This repository is public. Do not copy private consumer names, paths, domains, transcripts, or
+  requirements into docs, examples, cards, or release notes.
+- Use generic descriptions or public links.

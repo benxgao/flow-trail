@@ -224,6 +224,24 @@ initiative, plain markdown in git; no tool, no database, no CI.
 | `skips.md` | Changes deliberately not tracked, with the reason | forever |
 | `usage.md` | Later tasks that actually used a finding | forever |
 
+A card's life, in order: one page in `backlog/`, three files in `doing/`, two files in `done/`.
+The state file is the only one added on the way in and deleted on the way out.
+
+The words below are all of them. Nothing else is needed to read this folder.
+
+| Word | Means |
+| --- | --- |
+| card | one piece of work, one folder in one column |
+| column | the folder the card sits in; the path is the status, nothing else records it |
+| `next:` | one line in `progress.md`: the single next action for the next session |
+| `[v]` | written, not run |
+| `[x]` | written **and** run; the command printed what the card says |
+| finding | something learned that the code cannot tell a reader |
+| skip | a change too small for a card: one row in `skips.md` |
+
+`[v]` and `[x]` are the only pair worth memorising: `[x]` means a command ran, not that the code
+compiles.
+
 The column is the folder, so a card is moved, never copied:
 
 ```bash
@@ -340,3 +358,9 @@ case "$SKILL_DIR" in
     ;;
 esac
 printf '\nNext: open your agent in this repo and say:  plan <what you are about to build>\n'
+# The failure this warns about: the board exists, the agent says nothing about it, and
+# a user reads that as a broken install. A skill fires on its description; a pointer
+# is read only if the agent looks. The hook is what makes it look.
+printf 'Then, in a new session, say:  where were we?\n'
+printf 'Nothing answered? The agent never read the board: wire the hook, docs/hooks.md\n'
+printf '  bash ~/.flow-trail/scripts/session-start.sh   # prints the board, or nothing\n'

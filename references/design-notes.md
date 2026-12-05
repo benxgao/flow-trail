@@ -5,8 +5,8 @@
 
 ## Origin
 
-- A private repository used this for five months, 2026-05 to 2026-11.
-- 52 commits and 10 closed cards before extraction.
+- The design was exercised for several months before publication.
+- The pre-publication trial covered multiple commits and closed cards.
 - That version was audited against its own rules, with a grep for every finding.
 
 | Measurement | Result |

@@ -12,6 +12,24 @@ initiative, plain markdown in git; no tool, no database, no CI.
 | `done/<card>/` | The same card, closed: README and findings | forever |
 | `skips.md` | Changes deliberately not tracked, with the reason | forever |
 
+A card's life, in order: one page in `backlog/`, three files in `doing/`, two files in `done/`.
+The state file is the only one added on the way in and deleted on the way out.
+
+The words below are all of them. Nothing else is needed to read this folder.
+
+| Word | Means |
+| --- | --- |
+| card | one piece of work, one folder in one column |
+| column | the folder the card sits in; the path is the status, nothing else records it |
+| `next:` | one line in `progress.md`: the single next action for the next session |
+| `[v]` | written, not run |
+| `[x]` | written **and** run; the command printed what the card says |
+| finding | something learned that the code cannot tell a reader |
+| skip | a change too small for a card: one row in `skips.md` |
+
+`[v]` and `[x]` are the only pair worth memorising: `[x]` means a command ran, not that the code
+compiles.
+
 The column is the folder, so a card is moved, never copied:
 
 ```bash
