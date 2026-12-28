@@ -5,8 +5,33 @@
 
 ## Unreleased
 
-- Removed source-project history from public design notes and release notes.
-- Kept the measurements and reusable lessons without naming a source project.
+## 0.8.0 — 2026-12-29
+
+A phase's Verify could expose a problem and the next phase's plan had no way to absorb it. Cards
+now keep a checkpoint table: each problem carries evidence and a route, and the next phase's plan
+names every `next` row before new scope. The linter checks the row and the link.
+
+### Added
+
+- `SKILL.md` Template 1: `## Checkpoints` table with `ID`, `Found in`, `Problem`, `Evidence`,
+  `Route`, `Adapted in`, `Evidence after`; routes `next`, `fixed in Pn`, `carried to Pm`, and
+  `dropped: <why>`.
+- `scripts/flow-trail-lint.sh`: `check_checkpoints` adds E16 (row shape, duplicate ID, unknown
+  phase, bad route), E17 (a routed row whose target phase does not name it), and E18 (a row still
+  open after its target phase is verified).
+- `docs/how-it-works.md`: a Checkpoints section with one filled row.
+- `examples/minimal/`: a lite board with one card.
+
+### Changed
+
+- `SKILL.md`: working rules say when a fix is made in place and when it is recorded; before
+  starting Pn+1, merge every `next` row into its plan; close requires no open row.
+- `SKILL.md`: the lint section lists the checkpoint checks; 24 checks.
+- `CONTRIBUTING.md`: how to run the checkpoint fixtures.
+- `README.md`: a scenario for keeping the discussion in the plan; the first-card and level
+  sections, and the comparison with sddio and walk-through.
+- `docs/rationale.md`: the design notes behind the shape.
+- Public design notes and release notes drop source-project history.
 
 ## 0.7.5 — 2026-12-03
 
