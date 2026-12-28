@@ -106,6 +106,7 @@ A board in motion, one card per column: [examples/](examples/). Open it and ask 
 | a choice has to be explained months later | the change is one commit |
 | the rejected option matters as much as the chosen one | one chat session finishes it |
 | work pauses in one chat and resumes in another | you want a hosted board with a UI |
+| a discussion settled the plan, and the next session has to act on it | the plan is still being argued |
 | a number has to hold up when its command is re-run | the plan is an agreement a team signs |
 | ideas arrive faster than any of them can start | the roadmap has dates and owners |
 
@@ -153,6 +154,13 @@ The plan is the part that needs the expensive model. Building it is not.
 - The saving is the sessions after the first: they run on a cheaper model and still know what was
   decided.
 - A plan that lives in the chat is paid for again every time the chat ends.
+
+## Keep the discussion, not just the code
+
+- A conversation settles things the code never records: what was asked for, what was ruled out.
+- End the chat with those in the card: a `## Decisions` row, a phase with its `Verify` command.
+- The next session starts from the settled plan, not from re-reading the code and guessing again.
+- Less rework: the same question is not asked twice, and the rejected option is not proposed again.
 
 ## How you know it is working
 
