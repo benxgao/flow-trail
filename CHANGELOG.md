@@ -5,6 +5,28 @@
 
 ## Unreleased
 
+## 0.8.1 — 2026-12-29
+
+A checkpoint trial can now collect its rows, and the checkpoint lint reads evidence the way the
+card writes it.
+
+### Added
+
+- `scripts/checkpoints-report.sh`: reads `## Checkpoints` rows from `doing/` cards as JSONL, or
+  counts per card with `--summary`.
+- `docs/pilot.md`: the trial questions, the collection step and the notes template.
+
+### Fixed
+
+- `scripts/flow-trail-lint.sh`: E16 reads `\|` as a literal pipe in a cell instead of a cell
+  boundary.
+- `scripts/flow-trail-lint.sh`: E17 applies to `next` and `carried` rows only; a `fixed in Pn` row
+  is still checked by E18.
+- `scripts/flow-trail-lint.sh`: E18 accepts `verified` in single or double quotes; E16 rejects a
+  `dropped` route with no reason and an `Adapted in` that misses the route target.
+- `SKILL.md` and `docs/how-it-works.md`: a `|` inside a checkpoint cell is written `\|`; `fixed in
+  Pn` fills `Adapted in` with `Pn`.
+
 ## 0.8.0 — 2026-12-29
 
 A phase's Verify could expose a problem and the next phase's plan had no way to absorb it. Cards
