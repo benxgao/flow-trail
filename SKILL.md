@@ -186,6 +186,8 @@ was quoted from somewhere, not measured — mark it `quoted from <path>` so the 
 One phase touches **one layer** (schema → service → endpoint → client). A phase that crosses
 layers cannot be verified or reverted on its own.
 Order them so every phase leaves the repo runnable.
+After each phase's Verify, record problems in `## Checkpoints`; Pn+1 absorbs its `next` rows
+before new scope.
 
 ### P1 — <name>
 
@@ -210,10 +212,23 @@ Order them so every phase leaves the repo runnable.
 - [ ] Every decision has a `## Decisions` row with its rejected alternative
 - [ ] `## Residual` written; "nothing" is valid, silence is not
 - [ ] Every earlier card this work used has a `usage.md` row; "none" is valid
+- [ ] No open checkpoint row; durable findings moved to `findings.md`
 - [ ] A declared hook ran: `sddio check` if `.sddio/context/config.json` names flow-trail
 - [ ] If `walkthrough/journey.md` exists, one line written there, and `Card/review` answered
 - [ ] `git rm flow-trail/doing/<card>/progress.md`
 - [ ] `git mv flow-trail/doing/<card> flow-trail/done/<card>`
+
+## Checkpoints
+
+After each phase's Verify, before the next phase starts. A row is a problem with evidence and a
+route; no rows is valid. `next` means the next phase absorbs it before its own scope.
+
+| ID | Found in | Problem | Evidence | Route | Adapted in | Evidence after |
+| --- | --- | --- | --- | --- | --- | --- |
+| <Pn>-<k> | <Pn> | <what is wrong> | `<cmd>` → `<out>` | next | <Pm> | `<out>` |
+
+`Route` is `next`, `fixed in Pn`, `carried to Pm`, or `dropped: <why>`.
+When Verify found nothing, write `none` and: `Verify did not cover: <what it cannot see>`.
 
 ## Session notes
 
@@ -488,12 +503,26 @@ Where things go. Writing to the wrong file is how a card becomes unreadable:
 | a finding, what it costs, what cites it | `findings.md ## F<n>` | the reader decides in one line whether to keep reading |
 | a number that only proves work happened | `findings.md ## Receipts` | it answers no question the next reader has |
 | a later task that used a finding | `usage.md` | the event happens after the card closed |
+| a problem a Verify exposed | `progress.md ## Checkpoints` | evidence, route, and what the next phase absorbs |
+| a durable finding from a checkpoint | `findings.md ## F<n>` | the table dies with `progress.md` |
 | state, next action, what you tried | `progress.md` | all of it expires |
 
 - `code` and `verified` are separate facts. Never write `[x]` because the code compiles.
 - A decision gets its row the session it is made.
 - A session note when you stop: did / verified by / tried and dropped / next / blocked on.
 - The "tried and dropped" line is the one a later reader cannot reconstruct.
+
+## Checkpoints
+
+- Run a phase's `Verify`, then record each problem in `progress.md ## Checkpoints`.
+- A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, `dropped: <why>`.
+- Fix in place only when the problem is in this phase's layer, the same Verify proves it, and no
+  decision or contract changes; record everything else.
+- Before starting Pn+1, merge every `next` row into Pn+1's plan: add its ID to the checklist and
+  adjust the goal, files and order. Then start Pn+1.
+- A recorded problem is not a fix: fill `Adapted in` and `Evidence after` after re-measuring.
+- Carry keeps the ID; dropped keeps the reason; a problem in the Verify command is a row too.
+- When Verify finds nothing, write `none` and what Verify did not cover.
 
 ## Close
 
@@ -509,6 +538,9 @@ Closing is a distillation, not a tidy-up. Three moves:
    - Edit those pages in the same session; a leftover that waits for a later session is lost.
 3. Delete. `git rm flow-trail/doing/<card>/progress.md`, then `git mv` the card into `done/`.
 
+- Checkpoints close first: every `next` row has `Adapted in` and `Evidence after`; every
+  `carried` row landed or moved; `dropped` keeps its reason.
+- Durable checkpoint findings become `F` entries; the table is state and dies with `progress.md`.
 - No summary pass. If closing needed one, the README was not written while the work happened.
 - `findings.md` stays, capped at ~200 lines. Past the cap the bulk becomes a conclusion.
 
@@ -529,7 +561,7 @@ Closing is a distillation, not a tidy-up. Three moves:
 bash <this-skill>/scripts/flow-trail-lint.sh flow-trail
 ```
 
-- Twenty-one checks: a card in `doing/` has both files, no `progress.md` in `done/`, six headings.
+- Twenty-four checks: a card in `doing/` has both files, no `progress.md` in `done/`, six headings.
 - And: one folder per request — no `plans/`, `plan.md` or `PLAN.md` beside the board.
 - And: no surviving checkbox, a backlog card carries no `progress.md`, skip rows have four cells.
 - And: findings is linked from its README, every findings heading is `## F<n> —` plus an optional
@@ -545,6 +577,8 @@ bash <this-skill>/scripts/flow-trail-lint.sh flow-trail
   `FLOW_TRAIL_SILENT_DAYS` (default 30), and a citation written as `path:line`, which nothing can
   check.
 - Two more, added for the first card: no `next:` line in `progress.md`, and no `## Baseline` table.
+- Three more for checkpoints: a malformed or duplicate row (E16), a routed row whose target phase
+  does not name it (E17), and a row still open after its target phase is verified (E18).
 - A line worth acting on prints `-> fix:` under it, with the command or the edit that clears it.
 - Reports, exits 1, gates nothing. No skill directory? Skip it.
 - Templates in this file: `bash <this-skill>/scripts/template-lint.sh`.

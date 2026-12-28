@@ -83,6 +83,7 @@ edit a card: those are the record, and they belong to whoever wrote them.
 | 0.6.x | nothing in the card | — |
 | 0.7.3 | nothing in the card; a `plans/` or loose plan file beside the board is now an error | E15 |
 | 0.7.4 | nothing new in the card: a ticket is a `doing/` card with `progress.md`, including one promoted from `backlog/` | E1 |
+| 0.8.0 | `progress.md` gains an optional `## Checkpoints` table; a card without it is unchanged | E16, E17, E18 |
 
 The migration list is the linter:
 

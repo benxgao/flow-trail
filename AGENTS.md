@@ -11,3 +11,10 @@
 - This repository is public. Do not copy private consumer names, paths, domains, transcripts, or
   requirements into docs, examples, cards, or release notes.
 - Use generic descriptions or public links.
+
+## Work tracking
+
+Work larger than one commit is tracked in `flow-trail/` as a board: `backlog/`, `doing/`, `done/`.
+Read `flow-trail/README.md` first.
+Resume a card from `flow-trail/doing/<card>/progress.md`.
+Deciding not to track a change is also a decision: one line in `flow-trail/skips.md`.

@@ -44,6 +44,10 @@ bash scripts/flow-trail-lint.sh /tmp/fx/flow-trail   # expect exit 1
 bash scripts/prose-lint.sh
 ```
 
+- A checkpoint change: add a `## Checkpoints` row whose target phase does not name its ID and run
+  the linter; expect `E17`. A row still open after its target phase is verified gives `E18`.
+- A malformed row, a duplicate ID, an unknown phase or a bad route gives `E16`.
+
 Then the real check: run the skill on a real project, for one piece of work, and report:
 
 - Did it create the files without being asked?

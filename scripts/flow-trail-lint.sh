@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# flow-trail lint — twenty-one checks over a flow-trail/ root.
+# flow-trail lint — twenty-four checks over a flow-trail/ root.
 #
 #   bash flow-trail-lint.sh [root]      # default: flow-trail
 #
@@ -104,6 +104,106 @@ check_citations() {
   done < "$f"
 }
 
+# Checkpoints: a problem is evidence plus a route, and a routed row reaches its target
+# phase's plan. Only cards that carry ## Checkpoints are checked.
+trim() {
+  local s="$1"
+  s="${s#"${s%%[![:space:]]*}"}"
+  s="${s%"${s##*[![:space:]]}"}"
+  printf '%s' "$s"
+}
+
+phase_ids() {
+  awk '
+    /^[[:space:]]*- \{ id: / {
+      line = $0
+      sub(/^[[:space:]]*- \{ id:[[:space:]]*/, "", line)
+      sub(/[,}].*$/, "", line)
+      gsub(/[[:space:]]/, "", line)
+      printf "%s ", line
+    }
+  ' "$1"
+}
+
+next_phase() {
+  local ids="$1" found="$2" hit=0 id
+  for id in $ids; do
+    if [ "$hit" = 1 ]; then printf '%s' "$id"; return 0; fi
+    [ "$id" = "$found" ] && hit=1
+  done
+  return 1
+}
+
+in_ids() {
+  case " $1 " in *" $2 "*) return 0 ;; *) return 1 ;; esac
+}
+
+check_checkpoints() {
+  local dir="$1" p="$1/progress.md" ids row id found problem evidence route adapted after
+  local target n seen="" _p _t
+  [ -f "$p" ] || return 0
+  grep -q '^## Checkpoints' "$p" || return 0
+  ids=$(phase_ids "$p")
+  while IFS= read -r row; do
+    [ -n "$row" ] || continue
+    n=$(printf '%s' "$row" | awk -F'|' '{print NF}')
+    [ "$n" -eq 9 ] || { err "E16 checkpoint row needs 7 cells: $dir -> $row"; continue; }
+    IFS='|' read -r _p id found problem evidence route adapted after _t <<< "$row"
+    id=$(trim "$id"); found=$(trim "$found"); problem=$(trim "$problem")
+    evidence=$(trim "$evidence"); route=$(trim "$route")
+    adapted=$(trim "$adapted"); after=$(trim "$after")
+    [ "$id" = "ID" ] && continue
+    case "$id" in ---*) continue ;; esac
+    if ! [[ "$id" =~ ^P[0-9]+-[0-9]+$ ]]; then
+      err "E16 checkpoint ID is not P<n>-<k>: $dir -> $id"; continue
+    fi
+    case " $seen " in *" $id "*) err "E16 duplicate checkpoint ID: $dir -> $id"; continue ;; esac
+    seen="$seen $id"
+    in_ids "$ids" "$found" ||
+      err "E16 checkpoint Found in is not a phase: $dir -> $id ($found)"
+    [ -n "$problem" ] && [ -n "$evidence" ] && [ -n "$route" ] ||
+      err "E16 checkpoint row is missing problem, evidence or route: $dir -> $id"
+    target=""
+    case "$route" in
+      next)
+        target=$(next_phase "$ids" "$found") ||
+          { err "E16 checkpoint 'next' has no following phase: $dir -> $id"; target=""; } ;;
+      fixed\ in\ P*)
+        target="${route#fixed in }"; in_ids "$ids" "$target" ||
+          err "E16 checkpoint fixed-in phase does not exist: $dir -> $id ($target)" ;;
+      carried\ to\ P*)
+        target="${route#carried to }"; in_ids "$ids" "$target" ||
+          err "E16 checkpoint carried-to phase does not exist: $dir -> $id ($target)" ;;
+      dropped|dropped:*)
+        target="" ;;
+      *)
+        err "E16 checkpoint route is not next/fixed/carried/dropped: $dir -> $id ($route)" ;;
+    esac
+    if { [ -n "$adapted" ] && [ -z "$after" ]; } ||
+       { [ -z "$adapted" ] && [ -n "$after" ]; }; then
+      err "E16 checkpoint Adapted in and Evidence after are filled together: $dir -> $id"
+    fi
+    if [ -n "$adapted" ]; then
+      in_ids "$ids" "$adapted" ||
+        err "E16 checkpoint Adapted in is not a phase: $dir -> $id ($adapted)"
+    fi
+    if [ -n "$target" ]; then
+      if ! awk -v id="$target" '
+        $0 ~ "^### " id "([^A-Za-z0-9]|$)" { f = 1; next }
+        /^### / { f = 0 }
+        /^## / { f = 0 }
+        f' "$p" | grep -qF -- "$id"; then
+        err "E17 checkpoint $id is routed to $target but $target's plan does not name it: $dir"
+      fi
+      if [ -z "$adapted" ] || [ -z "$after" ]; then
+        if grep -qE "^[[:space:]]*- \{ id: ${target},.*verified: \"\[x\]\"" "$p"; then
+          err "E18 checkpoint $id is still open after $target was verified: $dir"
+        fi
+      fi
+    fi
+  done < <(awk '/^## Checkpoints/{f=1;next} /^## /{f=0} f' "$p" | grep -E '^\|')
+}
+
 # --- doing: README + progress ----------------------------------------------
 while IFS= read -r dir; do
   if [ ! -f "$dir/README.md" ]; then
@@ -116,6 +216,7 @@ while IFS= read -r dir; do
   fi
   check_findings "$dir"
   check_citations "$dir"
+  check_checkpoints "$dir"
 done < <(find "$ROOT/doing" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
 
 # --- backlog: one page, no state -------------------------------------------

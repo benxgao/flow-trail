@@ -67,7 +67,7 @@ flow-trail/
 | --- | --- | --- | --- |
 | `README.md` | Six sections of conclusions | what we know | never |
 | `findings.md` | Numbered findings, then receipts | what we saw, and what it cost not to know | never, capped ~200 |
-| `progress.md` | Status, phases, baseline, log | where we are | `git rm` at close |
+| `progress.md` | Status, phases, baseline, checkpoints, log | where we are | `git rm` at close |
 
 - The split is by role, not by topic.
 - It makes closing mechanical: conclusions up, evidence stays, state deleted.
@@ -125,6 +125,24 @@ Writing to the wrong file is how a card becomes unreadable:
 - Each phase leaves the repo runnable, so any session can stop at its boundary.
 - Every phase carries a `Verify` command a reader can paste, with its output in the comment.
 - A phase that crosses layers cannot be verified or reverted on its own.
+
+## Checkpoints
+
+- A phase's `Verify` is a checkpoint: after it runs, record what it exposed in `progress.md`
+  `## Checkpoints`, with the command and the output.
+- A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, or `dropped: <why>`.
+- Fix in place only when the problem is in this phase's layer, the same `Verify` proves it, and no
+  decision or contract changes; record everything else.
+- Before starting Pn+1, merge every `next` row into Pn+1's plan: add its ID to the checklist and
+  adjust the goal, files and order.
+- A recorded problem is not a fix: fill `Adapted in` and `Evidence after` after re-measuring.
+- Carry keeps the ID; dropped keeps the reason; a problem in the `Verify` command is a row too.
+- When `Verify` finds nothing, write `none` and what `Verify` did not cover.
+- The table is state: it dies with `progress.md`; durable findings become `F` entries.
+
+| ID | Found in | Problem | Evidence | Route | Adapted in | Evidence after |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1-1 | P1 | focus probe reads none | `focus-probe` → `none` | next | P2 | `solid 2px` |
 
 ## Baseline, then outcome
 
