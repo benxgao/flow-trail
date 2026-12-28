@@ -228,6 +228,8 @@ route; no rows is valid. `next` means the next phase absorbs it before its own s
 | <Pn>-<k> | <Pn> | <what is wrong> | `<cmd>` → `<out>` | next | <Pm> | `<out>` |
 
 `Route` is `next`, `fixed in Pn`, `carried to Pm`, or `dropped: <why>`.
+A `|` inside a cell is written `\|`.
+`fixed in Pn` fills `Adapted in` with `Pn`; `next` and `carried` fill it with the target phase.
 When Verify found nothing, write `none` and: `Verify did not cover: <what it cannot see>`.
 
 ## Session notes
@@ -521,6 +523,7 @@ Where things go. Writing to the wrong file is how a card becomes unreadable:
 - Before starting Pn+1, merge every `next` row into Pn+1's plan: add its ID to the checklist and
   adjust the goal, files and order. Then start Pn+1.
 - A recorded problem is not a fix: fill `Adapted in` and `Evidence after` after re-measuring.
+- `fixed in Pn` fills `Adapted in` with `Pn`; `next` and `carried` fill it with the target phase.
 - Carry keeps the ID; dropped keeps the reason; a problem in the Verify command is a row too.
 - When Verify finds nothing, write `none` and what Verify did not cover.
 
@@ -577,8 +580,9 @@ bash <this-skill>/scripts/flow-trail-lint.sh flow-trail
   `FLOW_TRAIL_SILENT_DAYS` (default 30), and a citation written as `path:line`, which nothing can
   check.
 - Two more, added for the first card: no `next:` line in `progress.md`, and no `## Baseline` table.
-- Three more for checkpoints: a malformed or duplicate row (E16), a routed row whose target phase
-  does not name it (E17), and a row still open after its target phase is verified (E18).
+- Three more for checkpoints: a malformed or duplicate row (E16), a `next` or `carried` row whose
+  target phase does not name it (E17), and a row still open after its target phase is verified
+  (E18).
 - A line worth acting on prints `-> fix:` under it, with the command or the edit that clears it.
 - Reports, exits 1, gates nothing. No skill directory? Skip it.
 - Templates in this file: `bash <this-skill>/scripts/template-lint.sh`.

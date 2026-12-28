@@ -113,13 +113,15 @@ sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' ~/.flow-trail/.claude-plugin/plugin.
 ## The scripts, optional
 
 ```bash
-bash ~/.flow-trail/scripts/flow-trail-lint.sh flow-trail   # card shape, twenty checks
+bash ~/.flow-trail/scripts/flow-trail-lint.sh flow-trail   # card shape, twenty-four checks
 bash ~/.flow-trail/scripts/verify-outcome.sh --run         # re-run closed cards' Outcomes
 bash ~/.flow-trail/scripts/flow-trail-stats.sh             # one row per card
+bash ~/.flow-trail/scripts/checkpoints-report.sh flow-trail # checkpoint rows as JSONL
 ```
 
-- They report and exit 1. None gates a commit, and the skill never calls them.
+- They report, and none gates a commit; the skill never calls them.
 - `flow-trail-stats.sh --verify` runs the middle one on every card and adds a column.
+- `checkpoints-report.sh --summary` prints the same checkpoint rows as counts per card.
 - Those paths exist after the installer route. After `npx skills`, `~/.flow-trail` was never
   created and the same scripts are at `<repo>/.agents/skills/flow-trail/scripts/`.
 

@@ -139,16 +139,32 @@ in_ids() {
 }
 
 check_checkpoints() {
-  local dir="$1" p="$1/progress.md" ids row id found problem evidence route adapted after
-  local target n seen="" _p _t
+  local dir="$1" p="$1/progress.md" ids row parsed n rest
+  local id found problem evidence route adapted after target plan_target reason
+  local seen="" _p _t
   [ -f "$p" ] || return 0
   grep -q '^## Checkpoints' "$p" || return 0
   ids=$(phase_ids "$p")
   while IFS= read -r row; do
     [ -n "$row" ] || continue
-    n=$(printf '%s' "$row" | awk -F'|' '{print NF}')
+    # Split on `|`, except an escaped `\|`, which is a literal pipe in a cell.
+    parsed=$(printf '%s' "$row" | awk '
+      {
+        line = $0
+        gsub(/\\[|]/, "\001", line)
+        n = split(line, a, "|")
+        out = n
+        for (i = 2; i <= n - 1; i++) {
+          gsub("\001", "|", a[i])
+          gsub(/\t/, " ", a[i])
+          out = out "\037" a[i]
+        }
+        print out
+      }')
+    n="${parsed%%$'\037'*}"
     [ "$n" -eq 9 ] || { err "E16 checkpoint row needs 7 cells: $dir -> $row"; continue; }
-    IFS='|' read -r _p id found problem evidence route adapted after _t <<< "$row"
+    rest="${parsed#*$'\037'}"
+    IFS=$'\037' read -r id found problem evidence route adapted after <<< "$rest"
     id=$(trim "$id"); found=$(trim "$found"); problem=$(trim "$problem")
     evidence=$(trim "$evidence"); route=$(trim "$route")
     adapted=$(trim "$adapted"); after=$(trim "$after")
@@ -164,18 +180,24 @@ check_checkpoints() {
     [ -n "$problem" ] && [ -n "$evidence" ] && [ -n "$route" ] ||
       err "E16 checkpoint row is missing problem, evidence or route: $dir -> $id"
     target=""
+    plan_target=""
     case "$route" in
       next)
         target=$(next_phase "$ids" "$found") ||
-          { err "E16 checkpoint 'next' has no following phase: $dir -> $id"; target=""; } ;;
+          { err "E16 checkpoint 'next' has no following phase: $dir -> $id"; target=""; }
+        plan_target="$target" ;;
       fixed\ in\ P*)
         target="${route#fixed in }"; in_ids "$ids" "$target" ||
           err "E16 checkpoint fixed-in phase does not exist: $dir -> $id ($target)" ;;
       carried\ to\ P*)
         target="${route#carried to }"; in_ids "$ids" "$target" ||
-          err "E16 checkpoint carried-to phase does not exist: $dir -> $id ($target)" ;;
-      dropped|dropped:*)
-        target="" ;;
+          err "E16 checkpoint carried-to phase does not exist: $dir -> $id ($target)"
+        plan_target="$target" ;;
+      dropped)
+        err "E16 checkpoint dropped route needs a reason: $dir -> $id" ;;
+      dropped:*)
+        reason=$(trim "${route#dropped:}")
+        [ -n "$reason" ] || err "E16 checkpoint dropped route needs a reason: $dir -> $id" ;;
       *)
         err "E16 checkpoint route is not next/fixed/carried/dropped: $dir -> $id ($route)" ;;
     esac
@@ -186,19 +208,22 @@ check_checkpoints() {
     if [ -n "$adapted" ]; then
       in_ids "$ids" "$adapted" ||
         err "E16 checkpoint Adapted in is not a phase: $dir -> $id ($adapted)"
+      if [ -n "$target" ] && [ "$adapted" != "$target" ]; then
+        err "E16 checkpoint Adapted in $adapted does not match the route target $target: $dir -> $id"
+      fi
     fi
-    if [ -n "$target" ]; then
-      if ! awk -v id="$target" '
+    if [ -n "$plan_target" ]; then
+      if ! awk -v id="$plan_target" '
         $0 ~ "^### " id "([^A-Za-z0-9]|$)" { f = 1; next }
         /^### / { f = 0 }
         /^## / { f = 0 }
         f' "$p" | grep -qF -- "$id"; then
-        err "E17 checkpoint $id is routed to $target but $target's plan does not name it: $dir"
+        err "E17 checkpoint $id is routed to $plan_target but $plan_target's plan does not name it: $dir"
       fi
-      if [ -z "$adapted" ] || [ -z "$after" ]; then
-        if grep -qE "^[[:space:]]*- \{ id: ${target},.*verified: \"\[x\]\"" "$p"; then
-          err "E18 checkpoint $id is still open after $target was verified: $dir"
-        fi
+    fi
+    if [ -n "$target" ] && { [ -z "$adapted" ] || [ -z "$after" ]; }; then
+      if grep -qE "^[[:space:]]*- \{ id: ${target},.*verified:[[:space:]]*[\"']?\[x\]" "$p"; then
+        err "E18 checkpoint $id is still open after $target was verified: $dir"
       fi
     fi
   done < <(awk '/^## Checkpoints/{f=1;next} /^## /{f=0} f' "$p" | grep -E '^\|')

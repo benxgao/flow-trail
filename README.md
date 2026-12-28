@@ -288,6 +288,7 @@ The rest, on cost, merges, two people and a decision that turns out wrong:
 - [FAQ](docs/faq.md) — the questions kept off this page.
 - [Hooks](docs/hooks.md) — make it fire automatically, per harness.
 - [Evals](docs/evals.md) — whether the record is read, and how to tell quiet from broken.
+- [Pilot](docs/pilot.md) — collecting checkpoint rows during a trial.
 - [Design notes](references/design-notes.md) — every rule, and its measurement.
 
 Try one card. If you never come back to it, it cost three files.
