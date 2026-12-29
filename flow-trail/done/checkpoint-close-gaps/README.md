@@ -38,7 +38,9 @@ None yet.
 
 ## Residual
 
-- **Not yet released** — the version bump and tag are in P3.
+- **Released and installed** — v0.8.3 tagged and pushed; btob-accounts --relink run.
+- **Summary columns changed** — `--summary` gained `attempted` and `none` before `open`; a parser
+  that counts columns by position must read the header.
 
 ## Where the proof lives
 
