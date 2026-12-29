@@ -5,6 +5,23 @@
 
 ## Unreleased
 
+## 0.8.2 — 2026-12-29
+
+The checkpoint loop's first real card exposed three gaps: the lint named the error without the
+fix, `dropped:` did not say that a changed approach belongs there, and the close step did not
+name the collector run before `git rm progress.md`.
+
+### Changed
+
+- `scripts/flow-trail-lint.sh`: E16, E17 and E18 print a `-> fix:` line with the edit or the
+  command that clears the error.
+- `SKILL.md` and `docs/how-it-works.md`: `dropped: <why>` covers two outcomes — let go, or changed
+  the approach, with the replacement named in the reason; `Adapted in` is the phase ID alone.
+- `SKILL.md`: the `CL — Close` checklist and the Close rules name the collector run before
+  `git rm progress.md`.
+- `docs/pilot.md`: the collector is the only copy of the rows; a card closed without it is
+  reconstructed from the transcript and labelled as such.
+
 ## 0.8.1 — 2026-12-29
 
 A checkpoint trial can now collect its rows, and the checkpoint lint reads evidence the way the
