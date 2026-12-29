@@ -131,7 +131,11 @@ Writing to the wrong file is how a card becomes unreadable:
 - A phase's `Verify` is a checkpoint: after it runs, record what it exposed in `progress.md`
   `## Checkpoints`, with the command and the output.
 - A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, or `dropped: <why>`.
+- `dropped: <why>` covers two outcomes: let go, or changed the approach; the reason names the
+  replacement, so a redesign is not lost as "dropped".
 - A `|` inside a cell is written `\|`; it is text, not a cell boundary.
+- `Adapted in` is the phase ID alone (`P3`, not `P3 (note)`); the note goes in Problem or
+  `Evidence after`.
 - `fixed in Pn` fills `Adapted in` with `Pn`; `next` and `carried` fill it with the target phase.
 - Fix in place only when the problem is in this phase's layer, the same `Verify` proves it, and no
   decision or contract changes; record everything else.

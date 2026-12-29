@@ -162,7 +162,11 @@ check_checkpoints() {
         print out
       }')
     n="${parsed%%$'\037'*}"
-    [ "$n" -eq 9 ] || { err "E16 checkpoint row needs 7 cells: $dir -> $row"; continue; }
+    [ "$n" -eq 9 ] || {
+      err "E16 checkpoint row needs 7 cells: $dir -> $row"
+      fix "write the row as | ID | Found in | Problem | Evidence | Route | Adapted in | Evidence after |"
+      continue
+    }
     rest="${parsed#*$'\037'}"
     IFS=$'\037' read -r id found problem evidence route adapted after <<< "$rest"
     id=$(trim "$id"); found=$(trim "$found"); problem=$(trim "$problem")
@@ -171,45 +175,51 @@ check_checkpoints() {
     [ "$id" = "ID" ] && continue
     case "$id" in ---*) continue ;; esac
     if ! [[ "$id" =~ ^P[0-9]+-[0-9]+$ ]]; then
-      err "E16 checkpoint ID is not P<n>-<k>: $dir -> $id"; continue
+      err "E16 checkpoint ID is not P<n>-<k>: $dir -> $id"
+      fix "write the ID as P<phase>-<n>, e.g. P3-1"
+      continue
     fi
-    case " $seen " in *" $id "*) err "E16 duplicate checkpoint ID: $dir -> $id"; continue ;; esac
+    case " $seen " in *" $id "*) err "E16 duplicate checkpoint ID: $dir -> $id"; fix "renumber the second row, e.g. ${id%-*}-$(( ${id##*-} + 1 ))"; continue ;; esac
     seen="$seen $id"
     in_ids "$ids" "$found" ||
-      err "E16 checkpoint Found in is not a phase: $dir -> $id ($found)"
+      { err "E16 checkpoint Found in is not a phase: $dir -> $id ($found)"; fix "use one of the phases in the front matter, e.g. ${ids%% *}"; }
     [ -n "$problem" ] && [ -n "$evidence" ] && [ -n "$route" ] ||
-      err "E16 checkpoint row is missing problem, evidence or route: $dir -> $id"
+      { err "E16 checkpoint row is missing problem, evidence or route: $dir -> $id"; fix "fill all three: what is wrong, the command and its output, and how it is routed"; }
     target=""
     plan_target=""
     case "$route" in
       next)
         target=$(next_phase "$ids" "$found") ||
-          { err "E16 checkpoint 'next' has no following phase: $dir -> $id"; target=""; }
+          { err "E16 checkpoint 'next' has no following phase: $dir -> $id"; fix "use fixed in Pn or dropped: <why> — there is no phase after $found"; target=""; }
         plan_target="$target" ;;
       fixed\ in\ P*)
         target="${route#fixed in }"; in_ids "$ids" "$target" ||
-          err "E16 checkpoint fixed-in phase does not exist: $dir -> $id ($target)" ;;
+          { err "E16 checkpoint fixed-in phase does not exist: $dir -> $id ($target)"; fix "use one of the phases in the front matter, e.g. $found"; } ;;
       carried\ to\ P*)
         target="${route#carried to }"; in_ids "$ids" "$target" ||
-          err "E16 checkpoint carried-to phase does not exist: $dir -> $id ($target)"
+          { err "E16 checkpoint carried-to phase does not exist: $dir -> $id ($target)"; fix "use one of the phases in the front matter, e.g. $found"; }
         plan_target="$target" ;;
       dropped)
-        err "E16 checkpoint dropped route needs a reason: $dir -> $id" ;;
+        err "E16 checkpoint dropped route needs a reason: $dir -> $id"
+        fix "write the route as: dropped: <why — the decision, or what replaced it>" ;;
       dropped:*)
         reason=$(trim "${route#dropped:}")
-        [ -n "$reason" ] || err "E16 checkpoint dropped route needs a reason: $dir -> $id" ;;
+        [ -n "$reason" ] || { err "E16 checkpoint dropped route needs a reason: $dir -> $id"; fix "write the route as: dropped: <why — the decision, or what replaced it>"; } ;;
       *)
-        err "E16 checkpoint route is not next/fixed/carried/dropped: $dir -> $id ($route)" ;;
+        err "E16 checkpoint route is not next/fixed/carried/dropped: $dir -> $id ($route)"
+        fix "use next, fixed in Pn, carried to Pm, or dropped: <why>" ;;
     esac
     if { [ -n "$adapted" ] && [ -z "$after" ]; } ||
        { [ -z "$adapted" ] && [ -n "$after" ]; }; then
       err "E16 checkpoint Adapted in and Evidence after are filled together: $dir -> $id"
+      fix "fill both after the target phase lands, or leave both empty until then"
     fi
     if [ -n "$adapted" ]; then
       in_ids "$ids" "$adapted" ||
-        err "E16 checkpoint Adapted in is not a phase: $dir -> $id ($adapted)"
+        { err "E16 checkpoint Adapted in is not a phase: $dir -> $id ($adapted)"; fix "put the phase ID alone in the cell, e.g. ${target:-P3}, and move any note into Problem or Evidence after"; }
       if [ -n "$target" ] && [ "$adapted" != "$target" ]; then
         err "E16 checkpoint Adapted in $adapted does not match the route target $target: $dir -> $id"
+        fix "set Adapted in to $target, the phase the route names"
       fi
     fi
     if [ -n "$plan_target" ]; then
@@ -219,11 +229,13 @@ check_checkpoints() {
         /^## / { f = 0 }
         f' "$p" | grep -qF -- "$id"; then
         err "E17 checkpoint $id is routed to $plan_target but $plan_target's plan does not name it: $dir"
+        fix "name $id in the $plan_target section: a checklist item or the goal line"
       fi
     fi
     if [ -n "$target" ] && { [ -z "$adapted" ] || [ -z "$after" ]; }; then
       if grep -qE "^[[:space:]]*- \{ id: ${target},.*verified:[[:space:]]*[\"']?\[x\]" "$p"; then
         err "E18 checkpoint $id is still open after $target was verified: $dir"
+        fix "fill Adapted in and Evidence after from the re-measurement, or change the route"
       fi
     fi
   done < <(awk '/^## Checkpoints/{f=1;next} /^## /{f=0} f' "$p" | grep -E '^\|')

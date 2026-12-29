@@ -15,13 +15,17 @@ The collector reads the rows; this page says when to run it and what to write do
 ## Collect
 
 - Rows live in `flow-trail/doing/<card>/progress.md` and are deleted at close.
-- Run the collector before `git rm flow-trail/doing/<card>/progress.md`.
+- Run the collector **before** `git rm flow-trail/doing/<card>/progress.md`. The row is gone the
+  moment the file is gone, and the collector is the only thing that copies it out.
 - One snapshot per card at close is enough; after each phase shows rows still open.
 - Keep the output outside the project and outside this repository.
 
 ```bash
 bash <skill>/scripts/checkpoints-report.sh flow-trail >> <pilot>/checkpoints.jsonl
 ```
+
+- If the card was closed without collecting, the rows cannot be recovered from git: they lived
+  only in the deleted `progress.md`. Reconstruct from the session transcript and say so.
 
 - `--summary` prints the same rows as counts per card.
 - One JSON object per row: `snapshot`, `project`, `card`, `id`, `found_in`, `problem`, `evidence`,

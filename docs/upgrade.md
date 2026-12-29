@@ -85,6 +85,7 @@ edit a card: those are the record, and they belong to whoever wrote them.
 | 0.7.4 | nothing new in the card: a ticket is a `doing/` card with `progress.md`, including one promoted from `backlog/` | E1 |
 | 0.8.0 | `progress.md` gains an optional `## Checkpoints` table; a card without it is unchanged | E16, E17, E18 |
 | 0.8.1 | nothing in the card; a `fixed in Pn` row no longer needs its ID in `Pn`'s plan, and a `\|` in Evidence is a literal pipe | E16, E17, E18 |
+| 0.8.2 | nothing in the card; E16/E17/E18 print a `-> fix:` line, `dropped:` covers "changed the approach" too, and the close checklist names the pre-delete collector run | E16, E17, E18 |
 
 The migration list is the linter:
 

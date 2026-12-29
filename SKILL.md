@@ -213,6 +213,7 @@ before new scope.
 - [ ] `## Residual` written; "nothing" is valid, silence is not
 - [ ] Every earlier card this work used has a `usage.md` row; "none" is valid
 - [ ] No open checkpoint row; durable findings moved to `findings.md`
+- [ ] A trial card's checkpoints collected before `git rm`: `checkpoints-report.sh >> <pilot>.jsonl`
 - [ ] A declared hook ran: `sddio check` if `.sddio/context/config.json` names flow-trail
 - [ ] If `walkthrough/journey.md` exists, one line written there, and `Card/review` answered
 - [ ] `git rm flow-trail/doing/<card>/progress.md`
@@ -518,11 +519,15 @@ Where things go. Writing to the wrong file is how a card becomes unreadable:
 
 - Run a phase's `Verify`, then record each problem in `progress.md ## Checkpoints`.
 - A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, `dropped: <why>`.
+- `dropped: <why>` covers two outcomes: the problem was let go, or it changed the approach and
+  the reason names the replacement. The reason says which.
 - Fix in place only when the problem is in this phase's layer, the same Verify proves it, and no
   decision or contract changes; record everything else.
 - Before starting Pn+1, merge every `next` row into Pn+1's plan: add its ID to the checklist and
   adjust the goal, files and order. Then start Pn+1.
 - A recorded problem is not a fix: fill `Adapted in` and `Evidence after` after re-measuring.
+- `Adapted in` is the phase ID alone (`P3`, not `P3 (note)`); put the note in Problem or
+  `Evidence after`.
 - `fixed in Pn` fills `Adapted in` with `Pn`; `next` and `carried` fill it with the target phase.
 - Carry keeps the ID; dropped keeps the reason; a problem in the Verify command is a row too.
 - When Verify finds nothing, write `none` and what Verify did not cover.
@@ -541,6 +546,9 @@ Closing is a distillation, not a tidy-up. Three moves:
    - Edit those pages in the same session; a leftover that waits for a later session is lost.
 3. Delete. `git rm flow-trail/doing/<card>/progress.md`, then `git mv` the card into `done/`.
 
+- Collect checkpoints before deleting: while a card is in a trial, run
+  `checkpoints-report.sh flow-trail >> <pilot>/checkpoints.jsonl` before `git rm progress.md`.
+  The table dies with `progress.md`; a row not collected first is lost.
 - Checkpoints close first: every `next` row has `Adapted in` and `Evidence after`; every
   `carried` row landed or moved; `dropped` keeps its reason.
 - Durable checkpoint findings become `F` entries; the table is state and dies with `progress.md`.
