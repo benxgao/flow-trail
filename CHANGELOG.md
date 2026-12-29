@@ -5,6 +5,22 @@
 
 ## Unreleased
 
+## 0.8.3 — 2026-12-29
+
+The first completed trial card (`architecture-map-readability-repair`, 10 rows over 7 phases)
+showed two gaps in what the collector could see: the attempts that were tried and abandoned only
+lived in the session log, and a phase whose Verify was clean left no row at all.
+
+### Added
+
+- `scripts/flow-trail-lint.sh`: E16 accepts `attempted: <why>` and `none` as routes; IDs may be
+  `P<n>-a<k>` (attempt) or `P<n>-none` (clean); `attempted` without a reason fails.
+- `scripts/checkpoints-report.sh`: summary gains `attempted` and `none` columns; a `none` row or a
+  `P<n> Verify did not cover:` sentence becomes a `P<n>-none` row (not counted twice).
+- `SKILL.md`, `docs/how-it-works.md`, `docs/pilot.md`: the two routes, the ID shapes, and the
+  summary columns.
+- `docs/upgrade.md`: the 0.8.3 row.
+
 ## 0.8.2 — 2026-12-29
 
 The checkpoint loop's first real card exposed three gaps: the lint named the error without the

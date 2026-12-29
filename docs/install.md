@@ -113,7 +113,7 @@ sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' ~/.flow-trail/.claude-plugin/plugin.
 ## The scripts, optional
 
 ```bash
-bash ~/.flow-trail/scripts/flow-trail-lint.sh flow-trail   # card shape, twenty-four checks
+bash ~/.flow-trail/scripts/flow-trail-lint.sh flow-trail   # card shape, twenty-five checks
 bash ~/.flow-trail/scripts/verify-outcome.sh --run         # re-run closed cards' Outcomes
 bash ~/.flow-trail/scripts/flow-trail-stats.sh             # one row per card
 bash ~/.flow-trail/scripts/checkpoints-report.sh flow-trail # checkpoint rows as JSONL

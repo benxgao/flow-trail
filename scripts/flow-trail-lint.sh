@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# flow-trail lint — twenty-four checks over a flow-trail/ root.
+# flow-trail lint — twenty-five checks over a flow-trail/ root.
 #
 #   bash flow-trail-lint.sh [root]      # default: flow-trail
 #
@@ -174,10 +174,19 @@ check_checkpoints() {
     adapted=$(trim "$adapted"); after=$(trim "$after")
     [ "$id" = "ID" ] && continue
     case "$id" in ---*) continue ;; esac
-    if ! [[ "$id" =~ ^P[0-9]+-[0-9]+$ ]]; then
+    if ! [[ "$id" =~ ^P[0-9]+-(a?[0-9]+|none)$ ]]; then
       err "E16 checkpoint ID is not P<n>-<k>: $dir -> $id"
-      fix "write the ID as P<phase>-<n>, e.g. P3-1"
+      fix "write the ID as P<phase>-<n>, e.g. P3-1 (attempt rows P3-a1, clean rows P3-none)"
       continue
+    fi
+    if [ "$id" = "P" ]; then :; fi
+    if [[ "$id" =~ ^P[0-9]+-none$ && "$route" != "none" ]]; then
+      err "E16 checkpoint $id must use route none: $dir -> $route"
+      fix "write the route as: none"
+    fi
+    if [[ "$id" != *-none && "$route" == "none" ]]; then
+      err "E16 checkpoint route none needs an ID ending -none: $dir -> $id"
+      fix "write the ID as P<phase>-none"
     fi
     case " $seen " in *" $id "*) err "E16 duplicate checkpoint ID: $dir -> $id"; fix "renumber the second row, e.g. ${id%-*}-$(( ${id##*-} + 1 ))"; continue ;; esac
     seen="$seen $id"
@@ -205,9 +214,18 @@ check_checkpoints() {
       dropped:*)
         reason=$(trim "${route#dropped:}")
         [ -n "$reason" ] || { err "E16 checkpoint dropped route needs a reason: $dir -> $id"; fix "write the route as: dropped: <why — the decision, or what replaced it>"; } ;;
+      attempted:*)
+        reason=$(trim "${route#attempted:}")
+        [ -n "$reason" ] || { err "E16 checkpoint attempted route needs a reason: $dir -> $id"; fix "write the route as: attempted: <what was tried and why it was abandoned>"; }
+        target="" ;;
+      attempted)
+        err "E16 checkpoint attempted route needs a reason: $dir -> $id"
+        fix "write the route as: attempted: <what was tried and why it was abandoned>" ;;
+      none)
+        target="" ;;
       *)
-        err "E16 checkpoint route is not next/fixed/carried/dropped: $dir -> $id ($route)"
-        fix "use next, fixed in Pn, carried to Pm, or dropped: <why>" ;;
+        err "E16 checkpoint route is not next/fixed/carried/dropped/attempted/none: $dir -> $id ($route)"
+        fix "use next, fixed in Pn, carried to Pm, dropped: <why>, attempted: <why>, or none" ;;
     esac
     if { [ -n "$adapted" ] && [ -z "$after" ]; } ||
        { [ -z "$adapted" ] && [ -n "$after" ]; }; then

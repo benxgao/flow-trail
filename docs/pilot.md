@@ -30,6 +30,8 @@ bash <skill>/scripts/checkpoints-report.sh flow-trail >> <pilot>/checkpoints.jso
 - `--summary` prints the same rows as counts per card.
 - One JSON object per row: `snapshot`, `project`, `card`, `id`, `found_in`, `problem`, `evidence`,
   `route`, `target`, `adapted_in`, `evidence_after`, `open`, `malformed`, `raw`.
+- Summary columns: `next`, `fixed`, `carried`, `dropped`, `attempted`, `none`, `open`. A `none` row
+  is the `P<n>-none` table row, or a `P<n> Verify did not cover:` sentence when no row exists.
 - `open` is true when a routed row has no `Adapted in` or no `Evidence after`.
 - A malformed row is kept with its reason in `malformed` and the table line in `raw`.
 - A `|` inside a cell is written `\|` in the table and printed as a pipe in the JSON.

@@ -130,7 +130,8 @@ Writing to the wrong file is how a card becomes unreadable:
 
 - A phase's `Verify` is a checkpoint: after it runs, record what it exposed in `progress.md`
   `## Checkpoints`, with the command and the output.
-- A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, or `dropped: <why>`.
+- A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, `dropped: <why>`,
+  `attempted: <why>`, or `none`.
 - `dropped: <why>` covers two outcomes: let go, or changed the approach; the reason names the
   replacement, so a redesign is not lost as "dropped".
 - A `|` inside a cell is written `\|`; it is text, not a cell boundary.
@@ -143,7 +144,10 @@ Writing to the wrong file is how a card becomes unreadable:
   adjust the goal, files and order.
 - A recorded problem is not a fix: fill `Adapted in` and `Evidence after` after re-measuring.
 - Carry keeps the ID; dropped keeps the reason; a problem in the `Verify` command is a row too.
-- When `Verify` finds nothing, write `none` and what `Verify` did not cover.
+- When `Verify` finds nothing, write a `none` row (ID `<Pn>-none`, Problem `none`, Route `none`)
+  and what `Verify` did not cover.
+- An attempt that was tried and abandoned is `attempted: <why>`; it names what was tried.
+- An ID is `P<n>-<k>`; attempt rows use `P<n>-a<k>`, none rows `P<n>-none`.
 - The table is state: it dies with `progress.md`; durable findings become `F` entries.
 
 | ID | Found in | Problem | Evidence | Route | Adapted in | Evidence after |

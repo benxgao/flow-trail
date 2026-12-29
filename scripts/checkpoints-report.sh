@@ -4,6 +4,9 @@
 #   bash checkpoints-report.sh [root]            # JSONL, one object per row
 #   bash checkpoints-report.sh --summary [root]  # counts for the same rows
 #
+# Routes: next, fixed in Pn, carried to Pm, dropped: <why>, attempted: <why>, none.
+# A `none` row is also derived from a `P<n> Verify did not cover:` sentence under the table.
+#
 # Read-only. Rows live in doing/<card>/progress.md, which is deleted at close:
 # run this before `git rm flow-trail/doing/<card>/progress.md`.
 # A `|` inside a cell is written `\|` in the table and restored here.
@@ -44,6 +47,17 @@ rows() {
       }
       /^## Checkpoints/ { inb = 1; next }
       inb && /^## / { inb = 0 }
+      inb && /^P[0-9]+ Verify did not cover:/ {
+        raw = $0
+        p = raw; sub(/ Verify did not cover:.*/, "", p)
+        if (p !~ /^P/) p = "P?"
+        id = p "-none"
+        if (!(id in seen_none) && !(id in seen_tbl)) {
+          seen_none[id] = 1
+          printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", \
+            snap, project, card, id, p, "none", clean(raw), "none", "", "", "", "false", "", clean(raw)
+        }
+      }
       inb && /^\|/ {
         raw = $0
         line = $0
@@ -58,6 +72,7 @@ rows() {
         }
         for (i = 2; i <= 8; i++) gsub("\001", "|", a[i])
         id = trim(a[2]); found = trim(a[3]); problem = clean(trim(a[4]))
+        seen_tbl[id] = 1
         evidence = clean(trim(a[5])); route = clean(trim(a[6]))
         adapted = clean(trim(a[7])); after = clean(trim(a[8]))
         target = ""
@@ -87,6 +102,8 @@ if [ "$MODE" = "summary" ]; then
       if (r ~ /^fixed in /) return "fixed"
       if (r ~ /^carried to /) return "carried"
       if (r == "dropped" || r ~ /^dropped:/) return "dropped"
+      if (r == "attempted" || r ~ /^attempted:/) return "attempted"
+      if (r == "none") return "none"
       return "other"
     }
     {
@@ -99,20 +116,21 @@ if [ "$MODE" = "summary" ]; then
       if ($9 != "" && $10 != "" && $11 != "") adapted[card]++
     }
     END {
-      printf "%-26s %5s %5s %5s %7s %7s %7s %5s\n", \
-        "card", "rows", "next", "fixed", "carried", "dropped", "adapted", "open"
-      printf "%-26s %5s %5s %5s %7s %7s %7s %5s\n", \
-        "--------------------------", "-----", "-----", "-----", "-------", "-------", "-------", "-----"
+      printf "%-26s %5s %5s %5s %7s %7s %9s %4s %5s\n", \
+        "card", "rows", "next", "fixed", "carried", "dropped", "attempted", "none", "open"
+      printf "%-26s %5s %5s %5s %7s %7s %9s %4s %5s\n", \
+        "--------------------------", "-----", "-----", "-----", "-------", "-------", "---------", "----", "-----"
       for (i = 1; i <= nc; i++) {
         c = order[i]
-        printf "%-26s %5d %5d %5d %7d %7d %7d %5d\n", c, rows[c] + 0, \
+        printf "%-26s %5d %5d %5d %7d %7d %9d %4d %5d\n", c, rows[c] + 0, \
           by[c, "next"] + 0, by[c, "fixed"] + 0, by[c, "carried"] + 0, \
-          by[c, "dropped"] + 0, adapted[c] + 0, open[c] + 0
+          by[c, "dropped"] + 0, by[c, "attempted"] + 0, by[c, "none"] + 0, open[c] + 0
         tn += by[c, "next"]; tf += by[c, "fixed"]; tc += by[c, "carried"]
         td += by[c, "dropped"]; ta += adapted[c]; to += open[c]
+        tx += by[c, "attempted"]; tnn += by[c, "none"]
       }
-      printf "%-26s %5d %5d %5d %7d %7d %7d %5d\n", "TOTAL", total + 0, \
-        tn + 0, tf + 0, tc + 0, td + 0, ta + 0, to + 0
+      printf "%-26s %5d %5d %5d %7d %7d %9d %4d %5d\n", "TOTAL", total + 0, \
+        tn + 0, tf + 0, tc + 0, td + 0, tx + 0, tnn + 0, to + 0
       if (malformed > 0) printf "\n%d malformed row(s); JSONL names them\n", malformed
     }'
   exit 0

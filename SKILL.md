@@ -228,10 +228,11 @@ route; no rows is valid. `next` means the next phase absorbs it before its own s
 | --- | --- | --- | --- | --- | --- | --- |
 | <Pn>-<k> | <Pn> | <what is wrong> | `<cmd>` → `<out>` | next | <Pm> | `<out>` |
 
-`Route` is `next`, `fixed in Pn`, `carried to Pm`, or `dropped: <why>`.
+`Route` is `next`, `fixed in Pn`, `carried to Pm`, `dropped: <why>`, `attempted: <why>`, or `none`.
 A `|` inside a cell is written `\|`.
 `fixed in Pn` fills `Adapted in` with `Pn`; `next` and `carried` fill it with the target phase.
-When Verify found nothing, write `none` and: `Verify did not cover: <what it cannot see>`.
+When Verify found nothing, write a row with route `none` and ID `<Pn>-none`, and:
+`Verify did not cover: <what it cannot see>`.
 
 ## Session notes
 
@@ -518,7 +519,8 @@ Where things go. Writing to the wrong file is how a card becomes unreadable:
 ## Checkpoints
 
 - Run a phase's `Verify`, then record each problem in `progress.md ## Checkpoints`.
-- A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, `dropped: <why>`.
+- A row is evidence plus a route: `next`, `fixed in Pn`, `carried to Pm`, `dropped: <why>`,
+  `attempted: <why>`, or `none`.
 - `dropped: <why>` covers two outcomes: the problem was let go, or it changed the approach and
   the reason names the replacement. The reason says which.
 - Fix in place only when the problem is in this phase's layer, the same Verify proves it, and no
@@ -530,7 +532,10 @@ Where things go. Writing to the wrong file is how a card becomes unreadable:
   `Evidence after`.
 - `fixed in Pn` fills `Adapted in` with `Pn`; `next` and `carried` fill it with the target phase.
 - Carry keeps the ID; dropped keeps the reason; a problem in the Verify command is a row too.
-- When Verify finds nothing, write `none` and what Verify did not cover.
+- An attempt that was tried and abandoned is `attempted: <why>`: paid for, and otherwise lost in
+  the session log. It never needs `Adapted in` or `Evidence after`.
+- When Verify finds nothing, write a `none` row (`ID` `<Pn>-none`, Problem `none`, Route `none`)
+  and what Verify did not cover.
 
 ## Close
 
@@ -572,7 +577,7 @@ Closing is a distillation, not a tidy-up. Three moves:
 bash <this-skill>/scripts/flow-trail-lint.sh flow-trail
 ```
 
-- Twenty-four checks: a card in `doing/` has both files, no `progress.md` in `done/`, six headings.
+- Twenty-five checks: a card in `doing/` has both files, no `progress.md` in `done/`, six headings.
 - And: one folder per request — no `plans/`, `plan.md` or `PLAN.md` beside the board.
 - And: no surviving checkbox, a backlog card carries no `progress.md`, skip rows have four cells.
 - And: findings is linked from its README, every findings heading is `## F<n> —` plus an optional
